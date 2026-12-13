@@ -16,6 +16,7 @@ databricks-model-serving	agents,codex,claude
 databricks-unity-catalog	agents,codex,claude
 databricks-vector-search	agents,codex,claude
 diagnosing-bugs	agents,codex,claude
+find-session	agents,codex,claude
 find-skills	agents,codex,claude
 gh-address-comments	agents,codex,claude
 gh-fix-ci	agents,codex,claude
@@ -32,10 +33,12 @@ migrate-to-codex	agents,codex,claude
 mlflow-onboarding	agents,codex,claude
 playwright	agents,codex,claude
 pr-steward	codex
+qa-readiness	agents,codex,claude
 querying-mlflow-metrics	agents,codex,claude
 recon-fullpath	agents,codex,claude
 recon-probe	agents,codex,claude
 recon-verify	agents,codex,claude
+request-review	agents,codex,claude
 research	agents,codex,claude
 retrieving-mlflow-traces	agents,codex,claude
 screenshot	agents,codex,claude
