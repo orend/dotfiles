@@ -93,8 +93,47 @@ while IFS=$'\t' read -r skill destinations; do
   done
 done < "$manifest"
 
+# Codex discovers symlinked roles but opens their TOMLs with O_NOFOLLOW at spawn.
+# Only migrate links to the expected source. Never overwrite a divergent copy.
+install_agent() {
+  local source=$1 destination=$2 staging
+  if [ ! -L "$destination" ] && [ "$destination" -ef "$source" ]; then
+    echo "ok $destination"
+    return
+  fi
+  if [ -L "$destination" ]; then
+    if [ ! "$destination" -ef "$source" ]; then
+      echo "conflict $destination (expected $source)" >&2
+      issues=1
+      return
+    fi
+  elif [ -e "$destination" ]; then
+    echo "conflict $destination (expected hard link to $source)" >&2
+    issues=1
+    return
+  fi
+  if [ "$mode" = "check" ]; then
+    echo "expected hard link $destination -> $source" >&2
+    issues=1
+    return
+  fi
+  if [ "$mode" = "dry-run" ]; then
+    echo "would hard link $destination -> $source"
+    return
+  fi
+  mkdir -p "$(dirname "$destination")"
+  staging=$(mktemp -d "$(dirname "$destination")/.install.XXXXXX")
+  if ! ln "$source" "$staging/role" || ! mv -f "$staging/role" "$destination"; then
+    rm -f "$staging/role"
+    rmdir "$staging"
+    return 1
+  fi
+  rmdir "$staging"
+  echo "hard linked $destination -> $source"
+}
+
 for source in "${agent_sources[@]}"; do
-  link_managed "$source" "$target_home/.codex/agents/$(basename "$source")"
+  install_agent "$source" "$target_home/.codex/agents/$(basename "$source")"
 done
 
 if [ "$issues" -ne 0 ]; then

@@ -27,9 +27,9 @@ handoff	agents,codex,claude
 implement	agents,codex,claude
 improve-codebase-architecture	agents,codex,claude
 instrumenting-with-mlflow-tracing	agents,codex,claude
+launch-opus-agents	codex
 migrate-to-codex	agents,codex,claude
 mlflow-onboarding	agents,codex,claude
-manage-smart-merge-testing	agents,codex,claude
 playwright	agents,codex,claude
 pr-steward	codex
 querying-mlflow-metrics	agents,codex,claude

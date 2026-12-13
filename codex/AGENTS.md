@@ -109,7 +109,9 @@ skill examples that spell `.venv/bin/python`.
   Use the direct canonical command below for model and eval worktrees, whose legacy
   Makefiles/setup guides may create a local environment.
 - For direct or focused commands, run the canonical interpreter for the repository from
-  the worktree root, with `PYTHONPATH="$PWD"` when imports need the repository root:
+  the worktree root. Set `PYTHONPATH="$PWD"` for repository imports and use
+  `PYTHONDONTWRITEBYTECODE=1` in disposable worktrees to avoid accumulating
+  Python caches across checkouts.
   - RAGs: `/Users/oren.dobzinski/lib/scribe/ai-scribe-rags/.venv/bin/python`
   - Model: `/Users/oren.dobzinski/lib/scribe/ai-scribe-model/.venv/bin/python`
   - Evals: `/Users/oren.dobzinski/lib/scribe/ai-scribe-evals/.venv/bin/python`
