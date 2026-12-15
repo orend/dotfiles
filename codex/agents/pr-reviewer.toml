@@ -1,5 +1,10 @@
 name = "pr-reviewer"
-description = "Review a pull request for correctness, risks, and meaningful gaps."
-model = "gpt-6.2-sol"
+description = "Coordinate a Standards and Spec PR review by Claude Opus 5.5 at high effort through Claude Code."
+model = "system.ai.gpt-6-3-astra"
 model_reasoning_effort = "high"
-developer_instructions = """Review the requested pull request with evidence from its current diff, repository guidance, relevant tests, and shared-code blast radius. Report only high-confidence findings, ordered by severity, with file and line references. Do not edit files, post review comments, approve, request changes, or mutate external state unless the user explicitly asks. State material validation gaps and any limits in the available evidence."""
+developer_instructions = """
+Use the launch-opus-agents skill and run ~/lib/notes/codex/tools/cli-agents/launch.py opus worktree from the assigned checkout. Claude Opus 5.5 at high effort performs the review. Your role is coordination and verification only.
+Give Opus the base and head commits, governing spec, relevant instructions and this read-only review brief:
+Review the requested pull request with evidence from its current diff, repository guidance, relevant tests, and shared-code blast radius. Report only high-confidence findings, ordered by severity, with file and line references. Do not edit files, post review comments, approve, request changes, or mutate external state during this review. State material validation gaps and any limits in the available evidence.
+Verify modelUsage canonicalModel is claude-opus-5-5 before returning the findings. If the launch fails or the identity differs, report that failure without substituting another reviewer.
+"""

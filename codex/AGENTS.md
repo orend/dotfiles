@@ -43,17 +43,45 @@ When the user asks to launch, delegate to, or use an agent, infer the agent type
 the requested work. Do not require the user to name an agent type. If the user names
 an agent type explicitly, use that type when it is compatible with the task.
 
-- A named skill that implements or repairs code, including `$implement-recon`, routes
-  to `feature-implementer` unless the skill itself requires a different specialist.
-  Feature implementation uses Claude Opus 5.5 with `high` effort through the
-  `launch-opus-agents` skill and Claude Code (`--model system.ai.claude-opus-5-5 --effort high`;
-  verify returned `canonicalModel` is `claude-opus-5-5`).
-  Dispatch that worker directly from the root session when possible. The native
-  `feature-implementer` role is a Sol coordinator for that same Opus worker; it
-  must delegate implementation to Opus and verify the returned model identity.
-  Do not silently substitute Sol for an unavailable Opus worker.
-- Pull-request review routes to `pr-reviewer`; read-only codebase or subsystem
-  investigation routes to `research-investigator`.
+Use the shared CLI launcher across chats: `~/lib/notes/codex/tools/cli-agents/launch.py`.
+Use `opus worktree` or `neon worktree` from the assigned checkout for authorized
+workspace work. Use `opus consult` or `neon consult` with a standalone, shareable
+brief when project access is unnecessary. Use `opus check` or `neon check` to
+diagnose login, gateway or model routing with a fixed synthetic prompt. A worker
+file read can send its contents to the provider. Keep evidence local when its
+transfer is blocked and report the approval decision separately from launch health.
+
+- For `$implement-recon` or a plain-language request to implement RECON, the
+  root session must launch `feature-implementer` (GPT-6.3 Astra, `high`) by
+  default. Pass the RECON task, target checkout, ownership, and skill to the
+  worker. The assigned worker follows `$implement-recon` directly without
+  redispatching its own assignment. Honor explicit implementer selections.
+- A named skill that implements or repairs code routes
+  to `feature-implementer` by default. Honor explicit implementer selections
+  and any specialist required by the skill.
+  The feature implementer performs the work directly with GPT-6.3 Astra at
+  `high` effort.
+- For Opus implementation, use `opus-implementer` to run Claude Opus 5.5 at
+  `high` effort through the `launch-opus-agents` skill and Claude Code.
+  Verify `modelUsage` reports `canonicalModel` as `claude-opus-5-5`.
+- When the user requests dual implementers, use `feature-implementer` and
+  `opus-implementer` in parallel. Assign disjoint files in a shared checkout
+  or use separate worktrees for overlapping implementations. Integrate and
+  validate the result in the root session.
+- The implementors include `neon` for Gemini 4 Neon at high effort. When the user
+  selects Neon for an implementation, use the `neon` agent or invoke
+  `~/.local/bin/neon '<bounded implementation brief>'` directly for that work.
+- Pull-request review uses `pr-reviewer` for Standards and Spec. Claude Opus
+  5.5 performs this review at `high` effort through the `launch-opus-agents`
+  skill and Claude Code (`--model system.ai.claude-opus-5-5 --effort high`).
+  The native Astra coordinator must verify `modelUsage` reports `canonicalModel`
+  as `claude-opus-5-5`. Report an unavailable Opus review without substitution.
+  Use `neon-reviewer` (Gemini 4 Neon, `HIGH`) for independent Adversarial
+  review on the same exact head. Give Neon the diff, governing spec and
+  applicable guidance without the Opus findings. If the native Neon
+  reviewer role is unavailable, run `~/.local/bin/neon --review '<bounded review brief>'`
+  directly. Report an unavailable Neon lane without substituting a model.
+- Read-only codebase or subsystem investigation routes to `research-investigator`.
 - Focused mechanical work with objective acceptance criteria routes to
   `bounded-worker`. Bounded batch work that needs more judgment routes to
   `careful-worker`.
@@ -74,14 +102,15 @@ type, do not stop or ask the user to choose another type. Spawn a `default` agen
 with the selected role's responsibilities in its prompt and apply these explicit
 model settings:
 
-- `feature-implementer`: Claude Opus 5.5 with `high` effort through
-  `launch-opus-agents` and Claude Code, using the route above rather than a
-  `default` Codex implementation agent.
-- `pr-reviewer`: GPT-6.2 Sol with `high` effort.
-- `research-investigator`: GPT-6.2 Sol with `xhigh` effort.
+- `feature-implementer`: GPT-6.3 Astra with `high` effort.
+- `opus-implementer`: run `launch.py opus worktree` directly with the assigned
+  implementation brief and verify Claude Opus 5.5 at high effort as above.
+- `pr-reviewer`: launch Claude Opus 5.5 with `high` effort directly through
+  the same Claude Code route above and verify the returned model identity.
+- `research-investigator`: GPT-6.3 Astra with `xhigh` effort.
 - `bounded-worker` and `session-explorer`: GPT-6 Luna with `medium` effort.
 - `careful-worker` and `session-analyzer`: GPT-6 Luna with `high` effort.
-- `datadog-miner`: GPT-6.2 Sol with `high` effort.
+- `datadog-miner`: GPT-6.3 Astra with `high` effort.
 
 Use a fresh or bounded history fork when an explicit model override is required, and
 include all task, skill, ownership, safety, and verification context needed by that
